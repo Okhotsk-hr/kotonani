@@ -177,7 +177,9 @@
       margin: 0;
     }
 
+    .account-menu-panel > a,
     .account-menu-panel button {
+      display: block;
       width: 100%;
       padding: 10px 12px;
       border: 0;
@@ -186,8 +188,10 @@
       color: var(--ink);
       text-align: left;
       font-weight: 700;
+      text-decoration: none;
     }
 
+    .account-menu-panel > a:hover,
     .account-menu-panel button:hover {
       background: var(--paper);
     }
@@ -291,6 +295,42 @@
       line-height: 1.7;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
+    }
+
+    .post-created-at {
+      display: block;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .post-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .post-actions form {
+      margin: 0;
+    }
+
+    .post-action-button {
+      min-height: 36px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--white);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .post-action-button:hover {
+      background: var(--paper);
+    }
+
+    .post-delete-button {
+      color: #a33c3c;
     }
 
     .post-categories-list {
