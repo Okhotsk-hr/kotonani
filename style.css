@@ -119,10 +119,99 @@
       background: var(--white);
       color: var(--ink);
       border-radius: 12px;
+      display: inline-flex;
       height: 40px;
+      align-items: center;
       padding: 0 14px;
       font-weight: 800;
       font-size: 13px;
+      text-decoration: none;
+    }
+
+    .account-menu {
+      position: relative;
+    }
+
+    .account-menu > summary {
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .account-menu > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .account-menu-panel {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      z-index: 30;
+      min-width: 150px;
+      padding: 6px;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(52, 65, 99, .12);
+    }
+
+    .account-menu-panel form {
+      margin: 0;
+    }
+
+    .account-menu-panel button {
+      width: 100%;
+      padding: 10px 12px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ink);
+      text-align: left;
+      font-weight: 700;
+    }
+
+    .account-menu-panel button:hover {
+      background: var(--paper);
+    }
+
+    .login-page {
+      max-width: 440px;
+      margin: 72px auto;
+    }
+
+    .login-form {
+      display: grid;
+      gap: 16px;
+    }
+
+    .login-form label {
+      display: grid;
+      gap: 7px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .login-form input {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--white);
+      color: var(--ink);
+    }
+
+    .login-submit {
+      height: 42px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--blue);
+      color: var(--white);
+      font-weight: 800;
+    }
+
+    .login-message {
+      color: var(--muted);
+      font-size: 14px;
     }
 
     .main {
@@ -224,7 +313,7 @@
 
       .brand-sub,
       .nav,
-      .login-button {
+      a.login-button {
         display: none;
       }
 

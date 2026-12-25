@@ -1,3 +1,13 @@
+<?php
+declare(strict_types=1);
+
+session_start();
+
+$userId = $_SESSION['user_id'] ?? null;
+if (is_string($userId) && !isset($_SESSION['logout_csrf_token'])) {
+  $_SESSION['logout_csrf_token'] = bin2hex(random_bytes(32));
+}
+?>
 <!doctype html>
 <html lang="ja">
 
@@ -26,7 +36,22 @@
             <path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
           </svg>
         </button>
-        <button class="login-button" type="button">ログイン</button>
+        <?php if (is_string($userId)): ?>
+          <details class="account-menu">
+            <summary class="login-button">ID: <?= htmlspecialchars($userId, ENT_QUOTES, 'UTF-8') ?></summary>
+            <div class="account-menu-panel">
+              <form action="login/logout.php" method="post">
+                <input
+                  type="hidden"
+                  name="csrf_token"
+                  value="<?= htmlspecialchars($_SESSION['logout_csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+                <button type="submit">ログアウト</button>
+              </form>
+            </div>
+          </details>
+        <?php else: ?>
+          <a class="login-button" href="login/login.php">ログイン</a>
+        <?php endif; ?>
       </div>
     </div>
   </header>
