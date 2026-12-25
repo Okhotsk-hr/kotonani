@@ -2,10 +2,32 @@
 declare(strict_types=1);
 
 session_start();
+require_once __DIR__ . '/db/db.php';
 
 $userId = $_SESSION['user_id'] ?? null;
 if (is_string($userId) && !isset($_SESSION['logout_csrf_token'])) {
   $_SESSION['logout_csrf_token'] = bin2hex(random_bytes(32));
+}
+
+$postFlash = $_SESSION['post_flash'] ?? null;
+unset($_SESSION['post_flash']);
+
+$posts = [];
+$postLoadError = false;
+try {
+  $statement = getDbConnection()->query(
+    "SELECT posts.body, GROUP_CONCAT(categories.category ORDER BY categories.category SEPARATOR '|') AS categories
+      FROM kotonani_post AS posts
+      LEFT JOIN kotonani_post_categories AS categories ON categories.post_id = posts.id
+      GROUP BY posts.id, posts.body
+      ORDER BY RAND()
+      LIMIT 5"
+  );
+  $posts = $statement->fetchAll();
+} catch (PDOException $exception) {
+  error_log('Post list database error: ' . $exception->getMessage());
+  http_response_code(500);
+  $postLoadError = true;
 }
 ?>
 <!doctype html>
@@ -71,7 +93,37 @@ if (is_string($userId) && !isset($_SESSION['logout_csrf_token'])) {
     <section class="section">
       <div class="section-heading">
         <h2>みんなが今年やったこと</h2>
+        <?php if (is_string($userId)): ?>
+          <form class="post-button-form" action="post/index.php" method="get">
+            <button class="post-button" type="submit">投稿する</button>
+          </form>
+        <?php endif; ?>
       </div>
+      <?php if (is_string($postFlash)): ?>
+        <p class="login-message" role="status"><?= htmlspecialchars($postFlash, ENT_QUOTES, 'UTF-8') ?></p>
+      <?php endif; ?>
+      <?php if ($postLoadError): ?>
+        <p class="login-message" role="alert">投稿を読み込めませんでした。投稿テーブルの設定を確認してください。</p>
+      <?php elseif ($posts === []): ?>
+        <p class="login-message">投稿はまだありません。</p>
+      <?php else: ?>
+        <div class="post-list">
+          <?php foreach ($posts as $post): ?>
+            <?php if (is_string($post['body'] ?? null)): ?>
+              <article class="post-card">
+                <?php if (is_string($post['categories'] ?? null) && $post['categories'] !== ''): ?>
+                  <ul class="post-categories-list">
+                    <?php foreach (explode('|', $post['categories']) as $category): ?>
+                      <li><?= htmlspecialchars($category, ENT_QUOTES, 'UTF-8') ?></li>
+                    <?php endforeach; ?>
+                  </ul>
+                <?php endif; ?>
+                <p><?= nl2br(htmlspecialchars($post['body'], ENT_QUOTES, 'UTF-8')) ?></p>
+              </article>
+            <?php endif; ?>
+          <?php endforeach; ?>
+        </div>
+      <?php endif; ?>
     </section>
 
   </main>
