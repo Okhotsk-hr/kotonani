@@ -283,6 +283,31 @@
       gap: 12px;
     }
 
+    .post-category-filter-form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .post-category-filter-form label {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .post-category-filter-form select {
+      min-height: 40px;
+      min-width: 200px;
+      padding: 0 32px 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--white);
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+    }
+
     .post-card {
       padding: 16px;
       border: 1px solid var(--line);
