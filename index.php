@@ -12,22 +12,51 @@ if (is_string($userId) && !isset($_SESSION['logout_csrf_token'])) {
 $postFlash = $_SESSION['post_flash'] ?? null;
 unset($_SESSION['post_flash']);
 
+$postCategories = [
+  '頑張ったこと',
+  '嬉しかったこと',
+  '楽しかったこと',
+  '挑戦したこと',
+  'その他',
+];
+$requestedCategory = $_GET['category'] ?? 'all';
+$selectedCategory = is_string($requestedCategory)
+  && ($requestedCategory === 'all' || in_array($requestedCategory, $postCategories, true))
+    ? $requestedCategory
+    : null;
+
 $posts = [];
-$postLoadError = false;
-try {
-  $statement = getDbConnection()->query(
-    "SELECT posts.body, GROUP_CONCAT(categories.category ORDER BY categories.category SEPARATOR '|') AS categories
+$postLoadError = $selectedCategory === null;
+if ($postLoadError) {
+  http_response_code(400);
+}
+
+if (!$postLoadError) {
+  try {
+    $query = "SELECT posts.body, GROUP_CONCAT(categories.category ORDER BY categories.category SEPARATOR '|') AS categories
       FROM kotonani_post AS posts
       LEFT JOIN kotonani_post_categories AS categories ON categories.post_id = posts.id
-      GROUP BY posts.id, posts.body
-      ORDER BY RAND()
-      LIMIT 5"
-  );
-  $posts = $statement->fetchAll();
-} catch (PDOException $exception) {
-  error_log('Post list database error: ' . $exception->getMessage());
-  http_response_code(500);
-  $postLoadError = true;
+      ";
+    $parameters = [];
+    if ($selectedCategory !== 'all') {
+      $query .= 'WHERE EXISTS (
+          SELECT 1
+          FROM kotonani_post_categories AS selected_categories
+          WHERE selected_categories.post_id = posts.id
+            AND selected_categories.category = :category
+        ) ';
+      $parameters['category'] = $selectedCategory;
+    }
+    $query .= 'GROUP BY posts.id, posts.body ORDER BY RAND()';
+
+    $statement = getDbConnection()->prepare($query);
+    $statement->execute($parameters);
+    $posts = $statement->fetchAll();
+  } catch (PDOException $exception) {
+    error_log('Post list database error: ' . $exception->getMessage());
+    http_response_code(500);
+    $postLoadError = true;
+  }
 }
 ?>
 <!doctype html>
@@ -102,13 +131,32 @@ try {
           </form>
         <?php endif; ?>
       </div>
+      <form class="post-category-filter-form" action="index.php" method="get">
+        <label for="post-category-filter">カテゴリ</label>
+        <select id="post-category-filter" name="category">
+          <option value="all" <?= $selectedCategory === 'all' ? 'selected' : '' ?>>すべて</option>
+        <?php foreach ($postCategories as $category): ?>
+          <option
+            value="<?= htmlspecialchars($category, ENT_QUOTES, 'UTF-8') ?>"
+            <?= $selectedCategory === $category ? 'selected' : '' ?>>
+            <?= htmlspecialchars($category, ENT_QUOTES, 'UTF-8') ?>
+          </option>
+        <?php endforeach; ?>
+        </select>
+      </form>
       <?php if (is_string($postFlash)): ?>
         <p class="login-message" role="status"><?= htmlspecialchars($postFlash, ENT_QUOTES, 'UTF-8') ?></p>
       <?php endif; ?>
       <?php if ($postLoadError): ?>
-        <p class="login-message" role="alert">投稿を読み込めませんでした。投稿テーブルの設定を確認してください。</p>
+        <p class="login-message" role="alert">
+          <?= $selectedCategory === null
+            ? '指定されたカテゴリはありません。'
+            : '投稿を読み込めませんでした。投稿テーブルの設定を確認してください。' ?>
+        </p>
       <?php elseif ($posts === []): ?>
-        <p class="login-message">投稿はまだありません。</p>
+        <p class="login-message">
+          <?= $selectedCategory === 'all' ? '投稿はまだありません。' : 'このカテゴリの投稿はまだありません。' ?>
+        </p>
       <?php else: ?>
         <div class="post-list">
           <?php foreach ($posts as $post): ?>
@@ -132,6 +180,10 @@ try {
   </main>
 
   <script>
+    document.getElementById("post-category-filter").addEventListener("change", (event) => {
+      event.currentTarget.form.requestSubmit();
+    });
+
     const weekdays = ["日", "月", "火", "水", "木", "金", "土"];
     const calendarDays = [];
 
