@@ -306,7 +306,10 @@
 
     .post-card p {
       margin: 0;
-      line-height: 1.7;
+      padding: 14px 16px;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.8;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
     }
@@ -351,7 +354,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin: 0 0 10px;
+      margin: 14px 0 0;
       padding: 0;
       list-style: none;
     }
