@@ -84,7 +84,7 @@ if (!$postLoadError) {
       <div class="header-actions">
         <?php if (is_string($userId)): ?>
           <details class="account-menu">
-            <summary class="login-button">ID: <?= htmlspecialchars($userId, ENT_QUOTES, 'UTF-8') ?></summary>
+            <summary class="login-button"><?= htmlspecialchars($userId, ENT_QUOTES, 'UTF-8') ?></summary>
             <div class="account-menu-panel">
               <form action="post/manage.php" method="get">
                 <button type="submit">自分の投稿を管理</button>
