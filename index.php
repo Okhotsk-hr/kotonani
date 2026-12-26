@@ -79,6 +79,7 @@ if (!$postLoadError) {
       <nav class="nav" aria-label="メインナビゲーション">
         <a class="active" href="#">ホーム</a>
         <a href="#calendar">カレンダー</a>
+        <a href="https://forms.gle/rWcuK3W2ozQU4vP88" target="_blank" rel="noopener noreferrer">リクエスト</a>
       </nav>
       <div class="header-actions">
         <button class="icon-button" type="button" aria-label="検索">
