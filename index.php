@@ -82,12 +82,6 @@ if (!$postLoadError) {
         <a href="https://forms.gle/rWcuK3W2ozQU4vP88" target="_blank" rel="noopener noreferrer">リクエスト</a>
       </nav>
       <div class="header-actions">
-        <button class="icon-button" type="button" aria-label="検索">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8" />
-            <path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-          </svg>
-        </button>
         <?php if (is_string($userId)): ?>
           <details class="account-menu">
             <summary class="login-button">ID: <?= htmlspecialchars($userId, ENT_QUOTES, 'UTF-8') ?></summary>
