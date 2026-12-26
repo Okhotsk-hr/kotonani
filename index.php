@@ -157,6 +157,7 @@ if (!$postLoadError) {
           <?php foreach ($posts as $post): ?>
             <?php if (is_string($post['body'] ?? null)): ?>
               <article class="post-card">
+                <p><?= nl2br(htmlspecialchars($post['body'], ENT_QUOTES, 'UTF-8')) ?></p>
                 <?php if (is_string($post['categories'] ?? null) && $post['categories'] !== ''): ?>
                   <ul class="post-categories-list">
                     <?php foreach (explode('|', $post['categories']) as $category): ?>
@@ -164,7 +165,6 @@ if (!$postLoadError) {
                     <?php endforeach; ?>
                   </ul>
                 <?php endif; ?>
-                <p><?= nl2br(htmlspecialchars($post['body'], ENT_QUOTES, 'UTF-8')) ?></p>
               </article>
             <?php endif; ?>
           <?php endforeach; ?>
