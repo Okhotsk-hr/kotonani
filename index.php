@@ -99,7 +99,7 @@ if (!$postLoadError) {
             </div>
           </details>
         <?php else: ?>
-          <a class="login-button" href="login/login.php">ログイン</a>
+          <a class="login-button" href="login/login.php">ログイン/新規登録</a>
         <?php endif; ?>
       </div>
     </div>
