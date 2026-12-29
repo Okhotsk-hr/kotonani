@@ -304,6 +304,26 @@
       background: var(--white);
     }
 
+    .about-card {
+      max-width: 800px;
+      padding: 24px 28px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--white);
+      line-height: 1.9;
+    }
+
+    .about-card h2 {
+      margin: 28px 0 8px;
+      font-size: 18px;
+    }
+
+    .about-card p,
+    .about-card ul,
+    .about-card ol {
+      margin: 8px 0;
+    }
+
     .post-card p {
       margin: 0;
       padding: 14px 16px;

@@ -72,13 +72,14 @@ if (!$postLoadError) {
 <body>
   <header class="header">
     <div class="header-inner">
-      <a class="brand" href="#" aria-label="コトナニトップ">
+      <a class="brand" href="index.php" aria-label="コトナニトップ">
         <span class="brand-main">コトナニ</span>
         <span class="brand-sub">今年何した？</span>
       </a>
       <nav class="nav" aria-label="メインナビゲーション">
         <a class="active" href="#">ホーム</a>
         <a href="#calendar">カレンダー</a>
+        <a href="aboutkotonani.php">コトナニとは</a>
         <a href="https://forms.gle/rWcuK3W2ozQU4vP88" target="_blank" rel="noopener noreferrer">リクエスト</a>
       </nav>
       <div class="header-actions">
