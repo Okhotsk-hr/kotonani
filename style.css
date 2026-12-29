@@ -262,6 +262,37 @@
       font-weight: 800;
     }
 
+    .login-about-actions {
+      display: grid;
+      gap: 10px;
+      max-width: 440px;
+      margin-top: 24px;
+      margin-right: auto;
+      margin-left: auto;
+    }
+
+    .login-about-page {
+      max-width: 840px;
+    }
+
+    .login-about-button {
+      display: flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--blue);
+      border-radius: 10px;
+      background: var(--blue);
+      color: var(--white);
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .login-about-button.secondary {
+      background: var(--white);
+      color: var(--blue);
+    }
+
     .login-message {
       color: var(--muted);
       font-size: 14px;
