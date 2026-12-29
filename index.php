@@ -182,6 +182,7 @@ if (!$postLoadError) {
 
     const weekdays = ["日", "月", "火", "水", "木", "金", "土"];
     const calendarDays = [];
+    const today = new Date();
 
     for (let year = 2026, month = 11, day = 25; ; day++) {
       const date = new Date(year, month, day);
@@ -201,7 +202,10 @@ if (!$postLoadError) {
       `<div class="calendar-weekday">${weekday}</div>`
     ).join("") + leadingBlanks + calendarDays.map(({ date, label }) => {
       const weekday = weekdays[date.getDay()];
-      return `<button class="day" type="button"><span class="day-number">${label}</span><span class="day-week">${weekday}</span></button>`;
+    const isToday = date.getFullYear() === today.getFullYear()
+      && date.getMonth() === today.getMonth()
+      && date.getDate() === today.getDate();
+    return `<button class="day${isToday ? " today" : ""}" type="button"${isToday ? ' aria-current="date"' : ""}><span class="day-number">${label}</span><span class="day-week">${weekday}</span></button>`;
     }).join("");
   </script>
 </body>
