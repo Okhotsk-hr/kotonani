@@ -7,6 +7,61 @@ $userId = $_SESSION['user_id'] ?? null;
 if (is_string($userId) && !isset($_SESSION['logout_csrf_token'])) {
   $_SESSION['logout_csrf_token'] = bin2hex(random_bytes(32));
 }
+
+$updateHistory = [];
+$updateHistoryLoadError = false;
+$updateHistoryFile = __DIR__ . '/update_history.csv';
+$updateHistoryHandle = fopen($updateHistoryFile, 'rb');
+
+if ($updateHistoryHandle === false) {
+  error_log('Update history CSV error: unable to open ' . $updateHistoryFile);
+  http_response_code(500);
+  $updateHistoryLoadError = true;
+} else {
+  try {
+    $header = fgetcsv($updateHistoryHandle, 0, ',', '"', '');
+    if ($header !== ['date', 'description']) {
+      throw new RuntimeException('Unexpected CSV header.');
+    }
+
+    while (($row = fgetcsv($updateHistoryHandle, 0, ',', '"', '')) !== false) {
+      if ($row === [null]) {
+        continue;
+      }
+
+      if (
+        count($row) !== 2
+        || !is_string($row[0])
+        || !is_string($row[1])
+        || trim($row[1]) === ''
+      ) {
+        throw new RuntimeException('Invalid CSV row.');
+      }
+
+      $date = DateTimeImmutable::createFromFormat('!Y-m-d', $row[0]);
+      if ($date === false || $date->format('Y-m-d') !== $row[0]) {
+        throw new RuntimeException('Invalid date in CSV row.');
+      }
+
+      $updateHistory[] = [
+        'date' => $date,
+        'description' => $row[1],
+      ];
+    }
+
+    usort(
+      $updateHistory,
+      static fn (array $first, array $second): int => $second['date'] <=> $first['date']
+    );
+  } catch (RuntimeException $exception) {
+    error_log('Update history CSV error: ' . $exception->getMessage());
+    http_response_code(500);
+    $updateHistory = [];
+    $updateHistoryLoadError = true;
+  } finally {
+    fclose($updateHistoryHandle);
+  }
+}
 ?>
 <!doctype html>
 <html lang="ja">
@@ -118,6 +173,24 @@ if (is_string($userId) && !isset($_SESSION['logout_csrf_token'])) {
           <li>投稿を削除できる</li>
         </ul>
         <p>他のユーザーの投稿は編集・削除できません。</p>
+
+        <h2>更新履歴</h2>
+        <?php if ($updateHistoryLoadError): ?>
+          <p class="update-history-message" role="alert">更新履歴を読み込めませんでした。CSVファイルの内容を確認してください。</p>
+        <?php elseif ($updateHistory === []): ?>
+          <p class="update-history-message">更新履歴はまだありません。</p>
+        <?php else: ?>
+          <ul class="update-history-list">
+            <?php foreach ($updateHistory as $entry): ?>
+              <li>
+                <time datetime="<?= htmlspecialchars($entry['date']->format('Y-m-d'), ENT_QUOTES, 'UTF-8') ?>">
+                  <?= htmlspecialchars($entry['date']->format('Y年n月j日'), ENT_QUOTES, 'UTF-8') ?>
+                </time>
+                <p><?= htmlspecialchars($entry['description'], ENT_QUOTES, 'UTF-8') ?></p>
+              </li>
+            <?php endforeach; ?>
+          </ul>
+        <?php endif; ?>
       </article>
     </section>
   </main>
