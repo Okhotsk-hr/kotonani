@@ -36,10 +36,10 @@ if (!$postLoadError) {
     $query = "SELECT posts.body, GROUP_CONCAT(categories.category ORDER BY categories.category SEPARATOR '|') AS categories
       FROM kotonani_post AS posts
       LEFT JOIN kotonani_post_categories AS categories ON categories.post_id = posts.id
-      ";
+      WHERE posts.is_visible = 1 ";
     $parameters = [];
     if ($selectedCategory !== 'all') {
-      $query .= 'WHERE EXISTS (
+      $query .= 'AND EXISTS (
           SELECT 1
           FROM kotonani_post_categories AS selected_categories
           WHERE selected_categories.post_id = posts.id
