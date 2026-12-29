@@ -355,6 +355,28 @@
       margin: 8px 0;
     }
 
+    .update-history-list {
+      display: grid;
+      gap: 12px;
+      padding-left: 0;
+      list-style: none;
+    }
+
+    .update-history-list time {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .update-history-list p {
+      margin: 2px 0 0;
+    }
+
+    .update-history-message {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
     .post-card p {
       margin: 0;
       padding: 14px 16px;
