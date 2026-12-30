@@ -18,9 +18,7 @@
     body {
       margin: 0;
       color: var(--ink);
-      background:
-        radial-gradient(circle at 92% 8%, rgba(255, 201, 92, .16), transparent 18rem),
-        var(--paper);
+      background: var(--paper);
       font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
       -webkit-font-smoothing: antialiased;
     }
