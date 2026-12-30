@@ -47,7 +47,7 @@ if (!$postLoadError) {
         ) ';
       $parameters['category'] = $selectedCategory;
     }
-    $query .= 'GROUP BY posts.id, posts.body ORDER BY RAND()';
+    $query .= 'GROUP BY posts.id, posts.body ORDER BY RAND() LIMIT 10';
 
     $statement = getDbConnection()->prepare($query);
     $statement->execute($parameters);
