@@ -256,6 +256,49 @@
       padding: 0 12px;
     }
 
+    .password-field {
+      display: flex;
+      min-width: 0;
+    }
+
+    .password-field input {
+      min-width: 0;
+      flex: 1;
+      border-radius: 10px 0 0 10px;
+    }
+
+    .password-toggle {
+      display: grid;
+      min-width: 46px;
+      width: 46px;
+      height: 42px;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-left: 0;
+      border-radius: 0 10px 10px 0;
+      background: var(--white);
+      color: var(--blue);
+      place-items: center;
+    }
+
+    .password-toggle svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 2;
+    }
+
+    .password-toggle .password-toggle-slash {
+      opacity: 0;
+    }
+
+    .password-toggle[aria-pressed="true"] .password-toggle-slash {
+      opacity: 1;
+    }
+
     .login-form textarea {
       padding: 12px;
       resize: vertical;
