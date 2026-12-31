@@ -19,36 +19,60 @@ $debugSecondsBeforeNewYear = is_string($requestedDebugSeconds)
   ])
   : false;
 
-$postCategories = [
-  '頑張ったこと',
-  '嬉しかったこと',
-  '楽しかったこと',
-  '挑戦したこと',
-  'その他',
+$postTypes = [
+  'done' => '今年何した',
+  'plan' => '今年何する',
 ];
+$postCategories = [
+  'done' => [
+    '頑張ったこと',
+    '嬉しかったこと',
+    '楽しかったこと',
+    '挑戦したこと',
+    'その他',
+  ],
+  'plan' => [
+    '挑戦してみたいこと',
+    '今年達成したい目標',
+    '続けたい習慣や取り組み',
+    '行ってみたい場所や参加したいこと',
+    'その他',
+  ],
+];
+$postTables = [
+  'done' => ['posts' => 'kotonani_post', 'categories' => 'kotonani_post_categories'],
+  'plan' => ['posts' => 'kotonani_post27', 'categories' => 'kotonani_post27_categories'],
+];
+$requestedView = $_GET['view'] ?? 'done';
+$selectedView = is_string($requestedView) && isset($postTypes[$requestedView])
+  ? $requestedView
+  : null;
+$availableCategories = $selectedView !== null ? $postCategories[$selectedView] : [];
 $requestedCategory = $_GET['category'] ?? 'all';
 $selectedCategory = is_string($requestedCategory)
-  && ($requestedCategory === 'all' || in_array($requestedCategory, $postCategories, true))
+  && ($requestedCategory === 'all' || in_array($requestedCategory, $availableCategories, true))
     ? $requestedCategory
     : null;
 
 $posts = [];
-$postLoadError = $selectedCategory === null;
+$postLoadError = $selectedView === null || $selectedCategory === null;
 if ($postLoadError) {
   http_response_code(400);
 }
 
 if (!$postLoadError) {
   try {
-    $query = "SELECT posts.body, GROUP_CONCAT(categories.category ORDER BY categories.category SEPARATOR '|') AS categories
-      FROM kotonani_post AS posts
-      LEFT JOIN kotonani_post_categories AS categories ON categories.post_id = posts.id
+    $tables = $postTables[$selectedView];
+    $query = "SELECT posts.body,
+        GROUP_CONCAT(categories.category ORDER BY categories.category SEPARATOR '|') AS categories
+      FROM {$tables['posts']} AS posts
+      LEFT JOIN {$tables['categories']} AS categories ON categories.post_id = posts.id
       WHERE posts.is_visible = 1 ";
     $parameters = [];
     if ($selectedCategory !== 'all') {
       $query .= 'AND EXISTS (
           SELECT 1
-          FROM kotonani_post_categories AS selected_categories
+          FROM ' . $tables['categories'] . ' AS selected_categories
           WHERE selected_categories.post_id = posts.id
             AND selected_categories.category = :category
         ) ';
@@ -147,19 +171,30 @@ if (!$postLoadError) {
       </div>
     </section>
     <section class="section">
+      <nav class="post-type-tabs" aria-label="投稿の種類">
+        <?php foreach ($postTypes as $type => $label): ?>
+          <a
+            href="index.php?view=<?= htmlspecialchars($type, ENT_QUOTES, 'UTF-8') ?>"
+            <?= $selectedView === $type ? 'aria-current="page"' : '' ?>>
+            <?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>
+          </a>
+        <?php endforeach; ?>
+      </nav>
       <div class="section-heading">
-        <h2>みんなが今年やったこと</h2>
+        <h2><?= $selectedView === 'plan' ? 'みんなが今年すること' : 'みんなが今年やったこと' ?></h2>
         <?php if (is_string($userId)): ?>
           <form class="post-button-form" action="post/index.php" method="get">
+            <input type="hidden" name="type" value="<?= htmlspecialchars($selectedView ?? 'done', ENT_QUOTES, 'UTF-8') ?>">
             <button class="post-button" type="submit">投稿する</button>
           </form>
         <?php endif; ?>
       </div>
       <form class="post-category-filter-form" action="index.php" method="get">
+        <input type="hidden" name="view" value="<?= htmlspecialchars($selectedView ?? 'done', ENT_QUOTES, 'UTF-8') ?>">
         <label for="post-category-filter">カテゴリ</label>
         <select id="post-category-filter" name="category">
           <option value="all" <?= $selectedCategory === 'all' ? 'selected' : '' ?>>すべて</option>
-        <?php foreach ($postCategories as $category): ?>
+        <?php foreach ($availableCategories as $category): ?>
           <option
             value="<?= htmlspecialchars($category, ENT_QUOTES, 'UTF-8') ?>"
             <?= $selectedCategory === $category ? 'selected' : '' ?>>
@@ -173,13 +208,17 @@ if (!$postLoadError) {
       <?php endif; ?>
       <?php if ($postLoadError): ?>
         <p class="login-message" role="alert">
-          <?= $selectedCategory === null
-            ? '指定されたカテゴリはありません。'
-            : '投稿を読み込めませんでした。投稿テーブルの設定を確認してください。' ?>
+          <?= $selectedView === null
+            ? '指定された投稿の種類はありません。'
+            : ($selectedCategory === null
+              ? '指定されたカテゴリはありません。'
+              : '投稿を読み込めませんでした。投稿テーブルの設定を確認してください。') ?>
         </p>
       <?php elseif ($posts === []): ?>
         <p class="login-message">
-          <?= $selectedCategory === 'all' ? '投稿はまだありません。' : 'このカテゴリの投稿はまだありません。' ?>
+          <?= $selectedCategory === 'all'
+            ? ($selectedView === 'plan' ? '「今年何する」の投稿はまだありません。' : '投稿はまだありません。')
+            : 'このカテゴリの投稿はまだありません。' ?>
         </p>
       <?php else: ?>
         <div class="post-list">

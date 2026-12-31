@@ -11,6 +11,14 @@ if (!is_string($userId)) {
 
 require_once __DIR__ . '/../db/db.php';
 
+$postTypes = [
+  'done' => '今年何した',
+  'plan' => '今年何する',
+];
+$postTables = [
+  'done' => ['posts' => 'kotonani_post', 'categories' => 'kotonani_post_categories'],
+  'plan' => ['posts' => 'kotonani_post27', 'categories' => 'kotonani_post27_categories'],
+];
 $message = '';
 $messageRole = 'status';
 if (!is_string($_SESSION['post_manage_csrf_token'] ?? null)) {
@@ -22,6 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $postId = filter_var($_POST['post_id'] ?? null, FILTER_VALIDATE_INT, [
     'options' => ['min_range' => 1],
   ]);
+  $postType = $_POST['post_type'] ?? null;
 
   if (
     !is_string($submittedToken)
@@ -30,14 +39,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     http_response_code(403);
     $message = '操作を確認できませんでした。ページを再読み込みしてください。';
     $messageRole = 'alert';
-  } elseif (($_POST['action'] ?? null) !== 'delete' || $postId === false) {
+  } elseif (
+    ($_POST['action'] ?? null) !== 'delete'
+    || $postId === false
+    || !is_string($postType)
+    || !isset($postTypes[$postType])
+  ) {
     http_response_code(400);
     $message = '不正な操作です。';
     $messageRole = 'alert';
   } else {
     try {
+      $tables = $postTables[$postType];
       $statement = getDbConnection()->prepare(
-        'DELETE FROM kotonani_post WHERE id = :id AND user_id = :user_id'
+        "DELETE FROM {$tables['posts']} WHERE id = :id AND user_id = :user_id"
       );
       $statement->execute([
         'id' => $postId,
@@ -70,17 +85,28 @@ $posts = [];
 $loadError = false;
 
 try {
-  $statement = getDbConnection()->prepare(
-    "SELECT posts.id, posts.body, posts.created_at,
-        GROUP_CONCAT(categories.category ORDER BY categories.category SEPARATOR '|') AS categories
-      FROM kotonani_post AS posts
-      LEFT JOIN kotonani_post_categories AS categories ON categories.post_id = posts.id
-      WHERE posts.user_id = :user_id
-      GROUP BY posts.id, posts.body, posts.created_at
-      ORDER BY posts.created_at DESC, posts.id DESC"
-  );
-  $statement->execute(['user_id' => $userId]);
-  $posts = $statement->fetchAll();
+  $connection = getDbConnection();
+  foreach ($postTables as $postType => $tables) {
+    $statement = $connection->prepare(
+      "SELECT posts.id, posts.body, posts.created_at,
+          GROUP_CONCAT(categories.category ORDER BY categories.category SEPARATOR '|') AS categories
+        FROM {$tables['posts']} AS posts
+        LEFT JOIN {$tables['categories']} AS categories ON categories.post_id = posts.id
+        WHERE posts.user_id = :user_id
+        GROUP BY posts.id, posts.body, posts.created_at
+        ORDER BY posts.created_at DESC, posts.id DESC"
+    );
+    $statement->execute(['user_id' => $userId]);
+    foreach ($statement->fetchAll() as $post) {
+      $post['post_type'] = $postType;
+      $posts[] = $post;
+    }
+  }
+  usort($posts, static function (array $first, array $second): int {
+    return strcmp($second['created_at'], $first['created_at'])
+      ?: ((int) $second['id'] <=> (int) $first['id'])
+      ?: strcmp($first['post_type'], $second['post_type']);
+  });
 } catch (PDOException $exception) {
   error_log('User post list database error: ' . $exception->getMessage());
   http_response_code(500);
@@ -116,6 +142,9 @@ try {
         <div class="post-list">
           <?php foreach ($posts as $post): ?>
             <article class="post-card">
+              <span class="post-type-badge">
+                <?= htmlspecialchars($postTypes[$post['post_type']], ENT_QUOTES, 'UTF-8') ?>
+              </span>
               <?php if (is_string($post['categories'] ?? null) && $post['categories'] !== ''): ?>
                 <ul class="post-categories-list">
                   <?php foreach (explode('|', $post['categories']) as $category): ?>
@@ -130,6 +159,7 @@ try {
               <div class="post-actions">
                 <form action="edit.php" method="get">
                   <input type="hidden" name="id" value="<?= (int) $post['id'] ?>">
+                  <input type="hidden" name="type" value="<?= htmlspecialchars($post['post_type'], ENT_QUOTES, 'UTF-8') ?>">
                   <button class="post-action-button" type="submit">編集</button>
                 </form>
                 <form action="manage.php" method="post" onsubmit="return confirm('この投稿を削除しますか？');">
@@ -138,6 +168,7 @@ try {
                     name="csrf_token"
                     value="<?= htmlspecialchars($_SESSION['post_manage_csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
                   <input type="hidden" name="post_id" value="<?= (int) $post['id'] ?>">
+                  <input type="hidden" name="post_type" value="<?= htmlspecialchars($post['post_type'], ENT_QUOTES, 'UTF-8') ?>">
                   <input type="hidden" name="action" value="delete">
                   <button class="post-action-button post-delete-button" type="submit">削除</button>
                 </form>
