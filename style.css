@@ -228,6 +228,17 @@
       border-radius: 10px;
     }
 
+    .post-type-options {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 20px;
+    }
+
+    .post-category-options[hidden] {
+      display: none;
+    }
+
     .post-categories legend {
       padding: 0 4px;
       font-size: 14px;
@@ -242,7 +253,8 @@
       font-weight: 600;
     }
 
-    .login-form input[type="checkbox"] {
+    .login-form input[type="checkbox"],
+    .login-form input[type="radio"] {
       width: 12px;
       min-width: 12px;
       height: 12px;
@@ -324,6 +336,31 @@
       color: var(--ink);
       font: inherit;
       font-size: 14px;
+    }
+
+    .post-type-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .post-type-tabs a {
+      padding: 10px 16px;
+      border: 1px solid transparent;
+      border-bottom: 0;
+      border-radius: 10px 10px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .post-type-tabs a[aria-current="page"] {
+      margin-bottom: -1px;
+      border-color: var(--line);
+      background: var(--white);
+      color: var(--blue);
     }
 
     .post-card {
@@ -437,6 +474,17 @@
       color: var(--blue);
       font-size: 12px;
       font-weight: 700;
+    }
+
+    .post-type-badge {
+      display: inline-block;
+      margin-bottom: 8px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--orange-soft);
+      color: var(--orange);
+      font-size: 12px;
+      font-weight: 800;
     }
 
     .main {
