@@ -203,6 +203,39 @@ if ($updateHistoryHandle === false) {
       </article>
     </section>
   </main>
+  <dialog class="logout-confirm-dialog" id="logout-confirm-dialog" aria-labelledby="logout-confirm-title">
+    <p class="logout-confirm-message" id="logout-confirm-title">ログアウトしますか？</p>
+    <div class="logout-confirm-actions">
+      <button type="button" data-logout-cancel>戻る</button>
+      <button class="logout-confirm-submit" type="button" data-logout-confirm>ログアウト</button>
+    </div>
+  </dialog>
+  <script>
+    const logoutDialog = document.getElementById("logout-confirm-dialog");
+    let logoutFormToSubmit = null;
+
+    document.querySelectorAll('form[action="login/logout.php"]').forEach((form) => {
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        logoutFormToSubmit = form;
+        logoutDialog.showModal();
+      });
+    });
+
+    document.querySelector("[data-logout-cancel]").addEventListener("click", () => {
+      logoutDialog.close();
+    });
+    logoutDialog.addEventListener("close", () => {
+      logoutFormToSubmit = null;
+    });
+    document.querySelector("[data-logout-confirm]").addEventListener("click", () => {
+      if (logoutFormToSubmit === null) return;
+      const form = logoutFormToSubmit;
+      logoutFormToSubmit = null;
+      logoutDialog.close();
+      form.submit();
+    });
+  </script>
 </body>
 
 </html>
