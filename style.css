@@ -498,7 +498,6 @@
       text-align: left;
       color: var(--ink);
       position: relative;
-      transition: .18s ease;
     }
 
     .day.today {
@@ -508,12 +507,6 @@
 
     .day.today .day-number {
       color: var(--orange);
-    }
-
-    .day:hover {
-      transform: translateY(-2px);
-      border-color: #cbd3e5;
-      box-shadow: 0 8px 20px rgba(52, 65, 99, .08);
     }
 
     .day.blank {
