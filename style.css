@@ -444,6 +444,166 @@
       margin: 30px auto 70px;
     }
 
+    .countdown {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+      min-height: 180px;
+      padding: 28px 32px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--ink), #354a7a);
+      color: var(--white);
+      box-shadow: 0 14px 34px rgba(31, 42, 68, .12);
+    }
+
+    .countdown-heading {
+      flex: 0 0 auto;
+    }
+
+    .countdown-kicker {
+      margin: 0 0 6px;
+      color: #ffd98a;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .16em;
+    }
+
+    .countdown h1 {
+      margin: 0;
+      font-size: 36px;
+      letter-spacing: -.04em;
+    }
+
+    .countdown-timer {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(90px, 1fr));
+      gap: 10px;
+      width: min(520px, 56%);
+    }
+
+    .countdown-timer[hidden] {
+      display: none;
+    }
+
+    .countdown-unit {
+      display: grid;
+      place-items: center;
+      min-height: 112px;
+      border: 1px solid rgba(255, 255, 255, .18);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, .1);
+    }
+
+    .countdown-value {
+      align-self: end;
+      font-size: clamp(30px, 4vw, 44px);
+      font-variant-numeric: tabular-nums;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .countdown-label {
+      align-self: start;
+      margin-top: 8px;
+      color: rgba(255, 255, 255, .78);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .countdown.is-celebrating {
+      background: linear-gradient(135deg, #d94f68, #ff7657 55%, #ffc95c);
+      animation: countdown-celebrate 1s ease-out;
+    }
+
+    .countdown.is-new-year {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .new-year-celebration {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      background: rgba(31, 42, 68, .12);
+    }
+
+    .new-year-celebration.is-active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .new-year-message {
+      display: grid;
+      place-items: center;
+      color: var(--white);
+      text-align: center;
+      text-shadow: 0 4px 18px rgba(31, 42, 68, .35);
+      transform: scale(.7);
+      opacity: 0;
+    }
+
+    .new-year-celebration.is-active .new-year-message {
+      animation: new-year-message 1.4s cubic-bezier(.16, 1, .3, 1) both;
+    }
+
+    .new-year-message p {
+      margin: 0;
+      font-size: clamp(18px, 4vw, 28px);
+      font-weight: 900;
+      letter-spacing: .18em;
+    }
+
+    .new-year-message strong {
+      font-size: clamp(76px, 18vw, 180px);
+      line-height: 1;
+      letter-spacing: -.08em;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: -20px;
+      left: var(--confetti-left);
+      width: 10px;
+      height: 16px;
+      border-radius: 2px;
+      background: var(--confetti-color);
+      animation: confetti-fall var(--confetti-duration) linear var(--confetti-delay) both;
+    }
+
+    @keyframes countdown-celebrate {
+      0% { transform: scale(.98); }
+      45% { transform: scale(1.025); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes new-year-message {
+      0% { transform: scale(.7); opacity: 0; }
+      35% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes confetti-fall {
+      0% { transform: translateY(-20px) rotate(0deg); }
+      100% { transform: translateY(100vh) rotate(var(--confetti-rotation)); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .countdown.is-celebrating,
+      .new-year-celebration.is-active .new-year-message,
+      .confetti-piece {
+        animation-duration: .01ms;
+        animation-delay: 0ms;
+      }
+    }
+
     .section {
       margin-top: 42px;
     }
@@ -543,6 +703,16 @@
         display: none;
       }
 
+      .countdown {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 24px;
+      }
+
+      .countdown-timer {
+        width: 100%;
+      }
+
       .calendar-grid {
         grid-template-columns: repeat(7, minmax(0, 1fr));
       }
@@ -559,6 +729,33 @@
         flex-wrap: wrap;
         gap: 8px 12px;
         padding: 8px 0;
+      }
+
+      .countdown {
+        gap: 18px;
+        padding: 20px 16px;
+      }
+
+      .countdown h1 {
+        font-size: 28px;
+      }
+
+      .countdown-timer {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 5px;
+      }
+
+      .countdown-unit {
+        min-height: 82px;
+        border-radius: 12px;
+      }
+
+      .countdown-value {
+        font-size: 26px;
+      }
+
+      .countdown-label {
+        font-size: 10px;
       }
 
       .brand {

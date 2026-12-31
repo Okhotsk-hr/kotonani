@@ -12,6 +12,13 @@ if (is_string($userId) && !isset($_SESSION['logout_csrf_token'])) {
 $postFlash = $_SESSION['post_flash'] ?? null;
 unset($_SESSION['post_flash']);
 
+$requestedDebugSeconds = $_GET['newyear'] ?? null;
+$debugSecondsBeforeNewYear = is_string($requestedDebugSeconds)
+  ? filter_var($requestedDebugSeconds, FILTER_VALIDATE_INT, [
+    'options' => ['min_range' => 0, 'max_range' => 3600],
+  ])
+  : false;
+
 $postCategories = [
   '頑張ったこと',
   '嬉しかったこと',
@@ -107,6 +114,27 @@ if (!$postLoadError) {
   </header>
 
   <main class="main">
+    <section class="countdown" aria-labelledby="countdown-title">
+      <div class="countdown-heading">
+        <p class="countdown-kicker">NEW YEAR 2027</p>
+        <h1 id="countdown-title">2027年まで</h1>
+      </div>
+      <div class="countdown-timer" id="countdown-timer" role="timer" aria-live="polite">
+        <div class="countdown-unit">
+          <span class="countdown-value" id="countdown-hours">0</span>
+          <span class="countdown-label">時間</span>
+        </div>
+        <div class="countdown-unit">
+          <span class="countdown-value" id="countdown-minutes">0</span>
+          <span class="countdown-label">分</span>
+        </div>
+        <div class="countdown-unit">
+          <span class="countdown-value" id="countdown-seconds">0</span>
+          <span class="countdown-label">秒</span>
+        </div>
+      </div>
+    </section>
+
     <section class="section" id="calendar">
       <div class="section-heading">
         <div>
@@ -175,7 +203,78 @@ if (!$postLoadError) {
 
   </main>
 
+  <div class="new-year-celebration" id="new-year-celebration" aria-hidden="true">
+    <div class="new-year-message">
+      <p>HAPPY NEW YEAR</p>
+      <strong>2027</strong>
+    </div>
+  </div>
+
   <script>
+    const debugSecondsBeforeNewYear = <?= $debugSecondsBeforeNewYear === false
+      ? 'null'
+      : (string) $debugSecondsBeforeNewYear ?>;
+    const countdownTarget = debugSecondsBeforeNewYear === null
+      ? new Date(2027, 0, 1, 0, 0, 0)
+      : new Date(Date.now() + debugSecondsBeforeNewYear * 1000);
+    let hasCelebrated = false;
+
+    const celebrateNewYear = (showEffects) => {
+      if (hasCelebrated) return;
+      hasCelebrated = true;
+
+      const countdown = document.querySelector(".countdown");
+      const celebration = document.getElementById("new-year-celebration");
+      countdown.classList.add("is-new-year");
+      countdown.setAttribute("aria-label", "2027年になりました");
+      document.getElementById("countdown-title").textContent = "2027年になりました";
+      document.getElementById("countdown-timer").hidden = true;
+
+      if (!showEffects) return;
+
+      countdown.classList.add("is-celebrating");
+      celebration.classList.add("is-active");
+      celebration.setAttribute("aria-hidden", "false");
+
+      const colors = ["#ff7657", "#ffc95c", "#5d75ce", "#ffffff"];
+      for (let index = 0; index < 70; index++) {
+        const piece = document.createElement("span");
+        piece.className = "confetti-piece";
+        piece.style.setProperty("--confetti-left", `${Math.random() * 100}%`);
+        piece.style.setProperty("--confetti-delay", `${Math.random() * 1.2}s`);
+        piece.style.setProperty("--confetti-duration", `${2.6 + Math.random() * 2.2}s`);
+        piece.style.setProperty("--confetti-color", colors[index % colors.length]);
+        piece.style.setProperty("--confetti-rotation", `${Math.random() * 720 - 360}deg`);
+        celebration.appendChild(piece);
+      }
+
+      window.setTimeout(() => {
+        celebration.classList.remove("is-active");
+        celebration.setAttribute("aria-hidden", "true");
+      }, Math.min(6500, countdownTarget.getTime() + 5 * 60 * 1000 - Date.now()));
+    };
+
+    const updateCountdown = () => {
+      const now = Date.now();
+      const remainingMilliseconds = Math.max(0, countdownTarget.getTime() - now);
+      const remainingSeconds = Math.floor(remainingMilliseconds / 1000);
+      const hours = Math.floor(remainingSeconds / 3600);
+      const minutes = Math.floor((remainingSeconds % 3600) / 60);
+      const seconds = remainingSeconds % 60;
+
+      document.getElementById("countdown-hours").textContent = String(hours).padStart(2, "0");
+      document.getElementById("countdown-minutes").textContent = String(minutes).padStart(2, "0");
+      document.getElementById("countdown-seconds").textContent = String(seconds).padStart(2, "0");
+
+      if (remainingMilliseconds === 0) {
+        const celebrationEndsAt = countdownTarget.getTime() + 5 * 60 * 1000;
+        celebrateNewYear(now < celebrationEndsAt);
+      }
+    };
+
+    updateCountdown();
+    window.setInterval(updateCountdown, 1000);
+
     document.getElementById("post-category-filter").addEventListener("change", (event) => {
       event.currentTarget.form.requestSubmit();
     });
